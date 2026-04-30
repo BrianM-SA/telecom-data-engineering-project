@@ -4,7 +4,7 @@
             "Directory": "%h",
             "StartPath": "upload"
         },
-        "Directories": ["sftp"]
+        "Directories": ["sftp", "upload"]
     },
     "Users": [
         {
