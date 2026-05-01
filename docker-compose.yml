@@ -195,6 +195,26 @@ services:
     depends_on:
       - redpanda-0
 
+  # Debezium for PostgreSQL CDC
+  debezium:
+    image: quay.io/debezium/connect:2.7.3.Final
+    container_name: debezium
+    networks:
+      - wtc_cap_one
+    ports:
+      - "8083:8083"
+    environment:
+      - BOOTSTRAP_SERVERS=redpanda-0:9092
+      - GROUP_ID=1
+      - CONFIG_STORAGE_TOPIC=my_connect_configs
+      - OFFSET_STORAGE_TOPIC=my_connect_offsets
+      - STATUS_STORAGE_TOPIC=my_connect_statuses
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redpanda-0:
+        condition: service_healthy
+
   # Data generators
   forex:
     build: ./forex
