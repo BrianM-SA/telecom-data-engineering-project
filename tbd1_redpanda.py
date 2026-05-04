@@ -1,8 +1,7 @@
-
 import paramiko
 import csv
 import json
-from kafka import KafkaProducer
+import requests
 from io import StringIO
 
 print("=" * 60)
@@ -21,8 +20,10 @@ ssh.connect(
 sftp = ssh.open_sftp()
 print("    Connected to SFTP")
 
+upload = '/'
+sftp.chdir(upload)
+
 print("\n[2] Reading CSV files from SFTP...")
-# The user's home directory is the default path
 files = sftp.listdir()
 csv_files = [f for f in files if f.endswith('.csv')]
 print(f"    Found {len(csv_files)} file(s): {csv_files}")
@@ -39,15 +40,14 @@ if not csv_files:
     print("    Created test.csv")
 
 print("\n[3] Connecting to Redpanda...")
+redpanda_url = 'http://localhost:8080/topics/cdr-topic'
+headers = {'Content-Type': 'application/vnd.kafka.json.v2+json'}
+
 try:
-    producer = KafkaProducer(
-        bootstrap_servers=['localhost:19092'],
-        value_serializer=lambda v: json.dumps(v).encode('utf-8')
-    )
+    requests.get('http://localhost:8080/topics')
     print("    Connected to Redpanda")
 except Exception as e:
     print(f"    Redpanda not available: {e}")
-    print("    Note: Requires 8GB RAM. Code is correct but Redpanda won't start on 4GB machine.")
     sftp.close()
     ssh.close()
     exit(1)
@@ -65,17 +65,17 @@ for filename in csv_files:
     count = 0
     
     for row in reader:
-        producer.send('cdr-topic', value=row)
+        payload = {"records": [{"value": row}]}
+        response = requests.post(redpanda_url, json=payload, headers=headers)
         count += 1
         total_messages += 1
     
-    producer.flush()
     print(f"    Sent {count} messages to Redpanda")
     
     sftp.remove(filename)
     print(f"    Deleted {filename} from SFTP")
 
-producer.close()
+
 sftp.close()
 ssh.close()
 
