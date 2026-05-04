@@ -26,3 +26,21 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Volumes and data
+volumes/data/
+volumes/postgres/
+volumes/redpanda/
+
+# API service specific
+api_service/forex/
+api_service/__pycache__/
+
+# Data files
+*.csv
+*.log

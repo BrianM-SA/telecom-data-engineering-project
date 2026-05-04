@@ -1,3 +1,0 @@
-msisdn,tower_id,up_bytes,down_bytes,data_type,ip_address,website_url,event_datetime
-27123456789,TOWER001,1024000,5120000,video,192.168.1.100,youtube.com,2024-01-01 10:00:00
-27123456789,TOWER001,512000,2560000,web,192.168.1.101,google.com,2024-01-01 10:05:00
