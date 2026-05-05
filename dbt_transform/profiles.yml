@@ -1,0 +1,12 @@
+wtc_telecom:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: localhost
+      port: 15432
+      user: postgres
+      password: postgres
+      dbname: wtc_prod
+      schema: analytics
+      threads: 4
