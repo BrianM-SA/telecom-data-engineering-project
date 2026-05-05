@@ -44,3 +44,6 @@ api_service/__pycache__/
 # Data files
 *.csv
 *.log
+venv/
+.venv/
+__pycache__/
