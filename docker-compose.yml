@@ -253,6 +253,36 @@ services:
           cpus: "0.25"
           memory: "64m"
 
+  # Kafka Consumer - Forex Ticks
+  forex-consumer:
+    build: ./forex_consumer
+    container_name: forex-consumer
+    networks:
+      - wtc_cap_one
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redpanda-0:
+        condition: service_healthy
+      redpanda-1:
+        condition: service_healthy
+      redpanda-2:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: wtc_analytics
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: "256m"
+        reservations:
+          cpus: "0.5"
+          memory: "128m"
+
   #############################
   # Add you containers etc here
   #############################
