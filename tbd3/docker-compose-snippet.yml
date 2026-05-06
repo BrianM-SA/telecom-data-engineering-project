@@ -1,0 +1,37 @@
+# ── TBD4: ScyllaDB High Velocity Store ───────────────────────────────────────
+# Add this service to your docker-compose.yml under the 'services:' section.
+# ScyllaDB is a C++ reimplementation of Cassandra — lower resource usage,
+# same CQL interface.
+#
+# Also add 'scylladb' to the depends_on of tbd3 once that service is added.
+
+  scylladb:
+    image: scylladb/scylla:5.4
+    container_name: scylladb
+    networks:
+      - wtc_cap_one
+    ports:
+      - "9042:9042"     # CQL native transport (cqlsh)
+      - "9160:9160"     # Thrift (legacy, kept for tooling compatibility)
+    volumes:
+      - ./volumes/data/scylladb:/var/lib/scylla
+      - ./volumes/config/scylladb/scylla.yaml:/etc/scylla/scylla.yaml:ro
+    command: >
+      --smp 1
+      --memory 512M
+      --overprovisioned 1
+      --developer-mode 1
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe keyspaces' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: "1g"
+        reservations:
+          cpus: "1"
+          memory: "512m"
