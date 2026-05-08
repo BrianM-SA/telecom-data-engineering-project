@@ -1,7 +1,6 @@
 volumes/data/
-volumes/config/redpanda/
-volumes/config/postgres/
-**/.venv/
-**/__pycache__/
+.venv/
+venv/
+__pycache__/
 *.pyc
 .env
