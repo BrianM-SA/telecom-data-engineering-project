@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: stg_crm_accounts
+    description: "Cleaned CRM customer accounts with standardized column names"
+    columns:
+      - name: account_id
+        description: "Unique identifier for each customer account"
+        tests:
+          - not_null
+      - name: msisdn
+        description: "Customer phone number (MSISDN format)"
+        tests:
+          - not_null
+      - name: email
+        description: "Customer email address"
+
+  - name: stg_crm_addresses
+    description: "Cleaned CRM customer addresses with South African province naming"
+    columns:
+      - name: account_id
+        description: "Foreign key linking to the customer account"
+        tests:
+          - not_null
+      - name: province
+        description: "South African province code (e.g. GP, KZN, WC)"
+
+  - name: stg_crm_devices
+    description: "Cleaned CRM device records linked to customer accounts"
+    columns:
+      - name: device_id
+        description: "Unique identifier for each device"
+        tests:
+          - not_null
+      - name: account_id
+        description: "Foreign key linking to the customer account"
+        tests:
+          - not_null
+
+  - name: stg_forex_ticks
+    description: "Cleaned forex tick data with standardized column names"
+    columns:
+      - name: tick_id
+        description: "Unique identifier for each tick record"
+        tests:
+          - unique
+          - not_null
+      - name: currency_pair
+        description: "Currency pair name (e.g. USD/ZAR)"
+        tests:
+          - not_null
+      - name: bid_price
+        description: "The bid price of the currency pair"
+        tests:
+          - not_null
+      - name: ask_price
+        description: "The ask price of the currency pair"
+        tests:
+          - not_null

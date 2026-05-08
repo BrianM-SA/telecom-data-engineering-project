@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: crm_system
+    description: "CRM data populated by the CRM generator and captured via Debezium CDC"
+    schema: crm_system
+    tables:
+      - name: accounts
+        description: "Customer account records with MSISDN and plan details"
+      - name: addresses
+        description: "Customer physical addresses linked to accounts"
+      - name: devices
+        description: "Customer device information linked to accounts"
+
+  - name: forex_data
+    description: "Forex tick data consumed from Redpanda and persisted by the Forex consumer"
+    schema: forex_data
+    tables:
+      - name: forex_ticks
+        description: "Real-time currency pair bid/ask prices and spreads"
