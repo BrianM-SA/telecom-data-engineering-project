@@ -1,0 +1,16 @@
+{
+  "name": "crm-connector",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "tasks.max": "1",
+    "database.hostname": "postgres",
+    "database.port": "5432",
+    "database.user": "postgres",
+    "database.password": "postgres",
+    "database.dbname": "wtc_prod",
+    "topic.prefix": "crm_server",
+    "schema.include.list": "crm_system",
+    "table.include.list": "crm_system.accounts,crm_system.addresses,crm_system.devices",
+    "plugin.name": "pgoutput"
+  }
+}
