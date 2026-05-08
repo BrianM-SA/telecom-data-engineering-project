@@ -1,0 +1,11 @@
+# Minimal ScyllaDB config for dev environment
+# Place at: volumes/config/scylladb/scylla.yaml
+
+cluster_name: 'wtc_hvs'
+num_tokens: 256
+listen_address: auto
+rpc_address: 0.0.0.0
+broadcast_rpc_address: scylladb
+endpoint_snitch: SimpleSnitch
+authenticator: AllowAllAuthenticator
+authorizer: AllowAllAuthorizer
