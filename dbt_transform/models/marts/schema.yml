@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: customer_360
+    description: "Unified customer profile joining accounts, addresses, and devices into a single denormalized view"
+    columns:
+      - name: account_id
+        description: "Unique customer account identifier"
+        tests:
+          - not_null
+      - name: owner_name
+        description: "Full name of the account holder"
+      - name: msisdn
+        description: "Customer phone number for joining with CDR billing data"
+      - name: city
+        description: "Customer city from their registered address"
+      - name: province
+        description: "South African province code"
+      - name: device_name
+        description: "Name/model of the customer's registered device"
+
+  - name: forex_summary
+    description: "Daily aggregated forex statistics per currency pair — averages, min/max, and tick counts"
+    columns:
+      - name: currency_pair
+        description: "Currency pair name (e.g. USD/ZAR)"
+        tests:
+          - not_null
+      - name: trade_date
+        description: "The calendar date for this summary row"
+        tests:
+          - not_null
+      - name: total_ticks
+        description: "Number of ticks received for this pair on this date"
+      - name: avg_bid_price
+        description: "Average bid price across all ticks for the day"
+      - name: avg_spread
+        description: "Average spread between bid and ask for the day"
