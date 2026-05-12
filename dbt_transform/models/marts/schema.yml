@@ -36,3 +36,17 @@ models:
         description: "Average bid price across all ticks for the day"
       - name: avg_spread
         description: "Average spread between bid and ask for the day"
+
+  - name: customer_running_balances
+    description: "Phase 3 Analytics: Joins customer_360 with mocked CDR usage and converts ZAR cost to WAK using forex rates"
+    columns:
+      - name: account_id
+        description: "Unique customer account identifier"
+        tests:
+          - not_null
+      - name: msisdn
+        description: "Customer phone number"
+      - name: total_zar_billed
+        description: "Total ZAR cost calculated from data bytes and voice seconds"
+      - name: running_balance_wak
+        description: "Total ZAR converted to WAK using the latest available forex rate"
