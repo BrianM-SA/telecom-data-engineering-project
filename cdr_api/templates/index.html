@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CDR Usage Analytics Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 CDR Usage Analytics</h1>
+            <p class="subtitle">Query mobile phone usage data by MSISDN</p>
+        </header>
+
+        <section class="search-section">
+            <div class="search-form">
+                <div class="form-group">
+                    <label for="msisdn">MSISDN (Phone Number)</label>
+                    <input 
+                        type="text" 
+                        id="msisdn" 
+                        placeholder="e.g., +27123456789" 
+                        required
+                    >
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="start-time">Start Time</label>
+                        <input 
+                            type="datetime-local" 
+                            id="start-time" 
+                            required
+                        >
+                    </div>
+                    <div class="form-group">
+                        <label for="end-time">End Time</label>
+                        <input 
+                            type="datetime-local" 
+                            id="end-time" 
+                            required
+                        >
+                    </div>
+                </div>
+
+                <button id="search-btn" class="btn btn-primary">Search Usage Data</button>
+                <div id="status" class="status"></div>
+            </div>
+        </section>
+
+        <section id="results-section" class="results-section" style="display: none;">
+            <div class="summary-cards">
+                <div class="card summary-card">
+                    <h3>Voice Calls</h3>
+                    <p class="metric" id="total-calls">-</p>
+                </div>
+                <div class="card summary-card">
+                    <h3>Call Duration</h3>
+                    <p class="metric" id="total-duration">-</p>
+                </div>
+                <div class="card summary-card">
+                    <h3>Data Volume</h3>
+                    <p class="metric" id="total-data">-</p>
+                </div>
+                <div class="card summary-card">
+                    <h3>Data Events</h3>
+                    <p class="metric" id="data-events">-</p>
+                </div>
+                <div class="card summary-card">
+                    <h3>Unique Towers</h3>
+                    <p class="metric" id="unique-towers">-</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Call Type Distribution</h3>
+                <div id="call-types-summary"></div>
+            </div>
+
+            <div class="card">
+                <h3>Voice Records</h3>
+                <div class="table-wrapper">
+                    <table id="voice-records-table" class="records-table">
+                        <thead>
+                            <tr>
+                                <th>Start Time</th>
+                                <th>Duration (s)</th>
+                                <th>Call Type</th>
+                                <th>Tower ID</th>
+                                <th>Destination</th>
+                            </tr>
+                        </thead>
+                        <tbody id="voice-records-body">
+                        </tbody>
+                    </table>
+                </div>
+                <p id="voice-records-info" class="info-text"></p>
+            </div>
+
+            <div class="card">
+                <h3>Data Usage Records</h3>
+                <div class="table-wrapper">
+                    <table id="data-records-table" class="records-table">
+                        <thead>
+                            <tr>
+                                <th>Event Time</th>
+                                <th>Up (MB)</th>
+                                <th>Down (MB)</th>
+                                <th>Type</th>
+                                <th>Tower ID</th>
+                            </tr>
+                        </thead>
+                        <tbody id="data-records-body">
+                        </tbody>
+                    </table>
+                </div>
+                <p id="data-records-info" class="info-text"></p>
+            </div>
+
+            <button id="export-btn" class="btn btn-secondary">📥 Export as JSON</button>
+        </section>
+
+        <section class="api-docs">
+            <h3>API Documentation</h3>
+            <details>
+                <summary>Click to expand API endpoint details</summary>
+                <div class="api-details">
+                    <p><strong>Endpoint:</strong> <code>GET /api/data_usage</code></p>
+                    <p><strong>Query Parameters:</strong></p>
+                    <ul>
+                        <li><code>msisdn</code> (required): Mobile phone number</li>
+                        <li><code>start_time</code> (required): ISO format datetime (YYYY-MM-DDTHH:MM:SS)</li>
+                        <li><code>end_time</code> (required): ISO format datetime (YYYY-MM-DDTHH:MM:SS)</li>
+                    </ul>
+                    <p><strong>Example:</strong></p>
+                    <code class="example">/api/data_usage?msisdn=1234567890&start_time=2024-01-01T00:00:00&end_time=2024-01-02T23:59:59</code>
+                </div>
+            </details>
+        </section>
+
+        <footer>
+            <p>Data Engineering Project 2024 | CDR Usage Analytics</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
