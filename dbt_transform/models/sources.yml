@@ -18,3 +18,10 @@ sources:
     tables:
       - name: forex_ticks
         description: "Real-time currency pair bid/ask prices and spreads"
+
+  - name: cdr_analytics
+    description: "Raw CDR records ingested from Redpanda"
+    schema: wtc_analytics
+    tables:
+      - name: cdr_data
+      - name: cdr_voice
