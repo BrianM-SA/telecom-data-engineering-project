@@ -57,3 +57,14 @@ models:
         description: "The ask price of the currency pair"
         tests:
           - not_null
+
+  - name: stg_mock_cdr_usage
+    description: "Phase 3: Mock staging data calculating ZAR cost from fake CDR usage data"
+    columns:
+      - name: msisdn
+        description: "Customer phone number"
+        tests:
+          - unique
+          - not_null
+      - name: total_zar_billed
+        description: "Calculated total ZAR billed for this MSISDN"
