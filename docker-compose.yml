@@ -294,3 +294,145 @@ services:
       - wtc_cap_one
 
     restart: unless-stopped
+
+  ################################################
+  # DEBEZIUM CDC
+  ################################################
+  debezium:
+    image: quay.io/debezium/connect:2.7.3.Final
+    container_name: debezium
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redpanda-0:
+        condition: service_healthy
+
+    environment:
+      - BOOTSTRAP_SERVERS=redpanda-0:9092
+      - GROUP_ID=1
+      - CONFIG_STORAGE_TOPIC=my_connect_configs
+      - OFFSET_STORAGE_TOPIC=my_connect_offsets
+      - STATUS_STORAGE_TOPIC=my_connect_statuses
+
+    ports:
+      - "8083:8083"
+
+    networks:
+      - wtc_cap_one
+
+    restart: unless-stopped
+
+  ################################################
+  # DATA GENERATORS
+  ################################################
+  forex:
+    build: ./forex
+    container_name: forex
+
+    depends_on:
+      redpanda-0:
+        condition: service_healthy
+
+    networks:
+      - wtc_cap_one
+
+    restart: unless-stopped
+
+  cdr:
+    build: ./cdr
+    container_name: cdr
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    networks:
+      - wtc_cap_one
+
+    restart: unless-stopped
+
+  crm:
+    build: ./crm
+    container_name: crm
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    networks:
+      - wtc_cap_one
+
+    restart: unless-stopped
+
+  ################################################
+  # KAFKA CONSUMERS
+  ################################################
+  forex-consumer:
+    build: ./forex_pipeline
+    container_name: forex-consumer
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redpanda-0:
+        condition: service_healthy
+
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: wtc_analytics
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      KAFKA_BOOTSTRAP: redpanda-0:9092
+
+    networks:
+      - wtc_cap_one
+
+    restart: unless-stopped
+
+  cdr-persistence:
+    build: ./cdr_persistence
+    container_name: cdr-persistence
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redpanda-0:
+        condition: service_healthy
+
+    environment:
+      KAFKA_BOOTSTRAP: redpanda-0:9092
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: wtc_analytics
+      DB_USER: postgres
+      DB_PASS: postgres
+
+    networks:
+      - wtc_cap_one
+
+    restart: unless-stopped
+
+  ################################################
+  # CDR SFTP TO REDPANDA PRODUCER (TBD1)
+  ################################################
+  cdr-producer:
+    build: ./cdr_pipeline
+    container_name: cdr-producer
+
+    depends_on:
+      sftp:
+        condition: service_started
+      redpanda-0:
+        condition: service_healthy
+
+    environment:
+      SFTP_HOST: sftp
+      SFTP_PORT: 22
+      KAFKA_BOOTSTRAP: redpanda-0:9092
+
+    networks:
+      - wtc_cap_one
+
+    restart: unless-stopped
