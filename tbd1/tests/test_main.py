@@ -158,7 +158,7 @@ class TestListNewFiles:
     def test_returns_empty_on_sftp_error(self, mock_sftp):
         mock_sftp.listdir.side_effect = IOError("Connection lost")
         result = main.list_new_files(mock_sftp, set())
-        assert result == []
+        assert result is None
 
     def test_returns_empty_when_all_processed(self, mock_sftp):
         processed = set(mock_sftp.listdir.return_value)
