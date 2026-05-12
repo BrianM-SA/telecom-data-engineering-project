@@ -117,7 +117,7 @@ services:
 
     depends_on:
       redpanda-0:
-        condition: service_healthy
+        condition: service_started
 
     ports:
       - "28081:28081"
@@ -154,7 +154,7 @@ services:
 
     depends_on:
       redpanda-0:
-        condition: service_healthy
+        condition: service_started
 
     ports:
       - "38081:38081"
@@ -217,7 +217,7 @@ services:
 
     command: >
       --smp 1
-      --memory 512M
+      --memory 1G
       --overprovisioned 1
       --developer-mode 1
       --consistent-cluster-management=false
@@ -226,7 +226,7 @@ services:
       - "9042:9042"
 
     volumes:
-      - ./volumes/data/scylladb:/var/lib/scylla
+      - scylladb_data:/var/lib/scylla
       - ./volumes/config/scylladb/scylla.yaml:/etc/scylla/scylla.yaml:ro
 
     networks:
@@ -436,3 +436,6 @@ services:
       - wtc_cap_one
 
     restart: unless-stopped
+
+volumes:
+  scylladb_data:
