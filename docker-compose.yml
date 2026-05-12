@@ -303,6 +303,34 @@ services:
           cpus: "0.5"
           memory: "128m"
 
+  # CDR SFTP to Redpanda Producer (TBD1)
+  tbd1:
+    build: ./tbd1
+    container_name: tbd1
+    networks:
+      - wtc_cap_one
+    depends_on:
+      sftp:
+        condition: service_started
+      redpanda-0:
+        condition: service_healthy
+      redpanda-1:
+        condition: service_healthy
+      redpanda-2:
+        condition: service_healthy
+    environment:
+      SFTP_HOST: sftp
+      SFTP_PORT: 22
+      KAFKA_BOOTSTRAP: redpanda-0:9092
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: "128m"
+        reservations:
+          cpus: "0.25"
+          memory: "64m"
+
   # Kafka Consumer - CDR Persistence (TBD6)
   cdr-persistence:
     build: ./cdr_persistence

@@ -44,7 +44,7 @@ SFTP_PORT       = int(os.getenv("SFTP_PORT", 10022))
 SFTP_USER       = os.getenv("SFTP_USER", "cdr_data")
 SFTP_PASSWORD   = os.getenv("SFTP_PASSWORD", "password")
 SFTP_PATH       = os.getenv("SFTP_PATH", "/home/cdr_data")
--+
+
 KAFKA_BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP", "localhost:19092")
 POLL_INTERVAL   = int(os.getenv("POLL_INTERVAL_SEC", 5))
 PROCESSED_LOG   = os.getenv("PROCESSED_LOG", "processed_files.txt")
