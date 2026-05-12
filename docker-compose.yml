@@ -303,6 +303,59 @@ services:
           cpus: "0.5"
           memory: "128m"
 
-  #############################
-  # Add you containers etc here
-  #############################
+  # Kafka Consumer - CDR Persistence (TBD6)
+  cdr-persistence:
+    build: ./cdr_persistence
+    container_name: cdr-persistence
+    networks:
+      - wtc_cap_one
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redpanda-0:
+        condition: service_healthy
+      redpanda-1:
+        condition: service_healthy
+      redpanda-2:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP: redpanda-0:9092
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: wtc_analytics
+      DB_USER: postgres
+      DB_PASS: postgres
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: "256m"
+        reservations:
+          cpus: "0.5"
+          memory: "128m"
+
+  # CDR Usage REST API + Web App (TBD5)
+  cdr-api:
+    build: ./cdr_api
+    container_name: cdr-api
+    networks:
+      - wtc_cap_one
+    ports:
+      - "5000:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: wtc_analytics
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: "128m"
+        reservations:
+          cpus: "0.25"
+          memory: "64m"

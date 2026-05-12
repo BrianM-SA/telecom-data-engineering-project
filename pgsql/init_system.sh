@@ -11,3 +11,26 @@ psql -U postgres -d wtc_analytics -c "CREATE SCHEMA crm_data;";
 psql -U postgres -d wtc_analytics -c "CREATE SCHEMA forex_data;";
 psql -U postgres -d wtc_analytics -c "CREATE SCHEMA prepared_layers;";
 psql -U postgres -d postgres -c "CREATE SCHEMA airflow;";
+
+# CDR tables for persistence (TBD6)
+psql -U postgres -d wtc_analytics -c "CREATE TABLE IF NOT EXISTS cdr_data.cdr_data (
+    id SERIAL PRIMARY KEY,
+    msisdn VARCHAR(20),
+    tower_id VARCHAR(50),
+    up_bytes BIGINT,
+    down_bytes BIGINT,
+    data_type VARCHAR(50),
+    ip_address VARCHAR(50),
+    website_url VARCHAR(255),
+    event_datetime TIMESTAMP
+);";
+
+psql -U postgres -d wtc_analytics -c "CREATE TABLE IF NOT EXISTS cdr_data.cdr_voice (
+    id SERIAL PRIMARY KEY,
+    msisdn VARCHAR(20),
+    tower_id VARCHAR(50),
+    call_type VARCHAR(20),
+    dest_nr VARCHAR(20),
+    call_duration_sec INTEGER,
+    start_time TIMESTAMP
+);";
