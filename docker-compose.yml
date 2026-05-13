@@ -381,7 +381,7 @@ services:
     environment:
       DB_HOST: postgres
       DB_PORT: 5432
-      DB_NAME: wtc_analytics
+      DB_NAME: wtc_prod
       DB_USER: postgres
       DB_PASSWORD: postgres
       KAFKA_BOOTSTRAP: redpanda-0:9092
@@ -405,7 +405,7 @@ services:
       KAFKA_BOOTSTRAP: redpanda-0:9092
       DB_HOST: postgres
       DB_PORT: 5432
-      DB_NAME: wtc_analytics
+      DB_NAME: wtc_prod
       DB_USER: postgres
       DB_PASS: postgres
 
@@ -431,6 +431,7 @@ services:
       SFTP_HOST: sftp
       SFTP_PORT: 22
       KAFKA_BOOTSTRAP: redpanda-0:9092
+      SFTP_PATH: .
 
     networks:
       - wtc_cap_one

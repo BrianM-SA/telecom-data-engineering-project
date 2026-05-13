@@ -6,14 +6,14 @@ psql -U postgres -d wtc_prod -c "CREATE TABLE IF NOT EXISTS crm_system.addresses
 psql -U postgres -d wtc_prod -c "CREATE TABLE IF NOT EXISTS crm_system.devices ( device_id INTEGER PRIMARY KEY, account_id INTEGER, device_name VARCHAR(100), device_type VARCHAR(100), device_os VARCHAR(100), modified_ts TIMESTAMP );";
 psql -U postgres -d postgres -c "CREATE DATABASE wtc_analytics;";
 psql -U postgres -d postgres -c "CREATE DATABASE airflow;";
-psql -U postgres -d wtc_analytics -c "CREATE SCHEMA cdr_data;";
-psql -U postgres -d wtc_analytics -c "CREATE SCHEMA crm_data;";
-psql -U postgres -d wtc_analytics -c "CREATE SCHEMA forex_data;";
-psql -U postgres -d wtc_analytics -c "CREATE SCHEMA prepared_layers;";
+psql -U postgres -d wtc_prod -c "CREATE SCHEMA cdr_data;";
+psql -U postgres -d wtc_prod -c "CREATE SCHEMA crm_data;";
+psql -U postgres -d wtc_prod -c "CREATE SCHEMA forex_data;";
+psql -U postgres -d wtc_prod -c "CREATE SCHEMA prepared_layers;";
 psql -U postgres -d postgres -c "CREATE SCHEMA airflow;";
 
 # CDR tables for persistence (TBD6)
-psql -U postgres -d wtc_analytics -c "CREATE TABLE IF NOT EXISTS cdr_data.cdr_data (
+psql -U postgres -d wtc_prod -c "CREATE TABLE IF NOT EXISTS cdr_data.cdr_data (
     id SERIAL PRIMARY KEY,
     msisdn VARCHAR(20),
     tower_id VARCHAR(50),
@@ -25,7 +25,7 @@ psql -U postgres -d wtc_analytics -c "CREATE TABLE IF NOT EXISTS cdr_data.cdr_da
     event_datetime TIMESTAMP
 );";
 
-psql -U postgres -d wtc_analytics -c "CREATE TABLE IF NOT EXISTS cdr_data.cdr_voice (
+psql -U postgres -d wtc_prod -c "CREATE TABLE IF NOT EXISTS cdr_data.cdr_voice (
     id SERIAL PRIMARY KEY,
     msisdn VARCHAR(20),
     tower_id VARCHAR(50),

@@ -21,7 +21,7 @@ sources:
 
   - name: cdr_analytics
     description: "Raw CDR records ingested from Redpanda"
-    schema: wtc_analytics
+    schema: cdr_data
     tables:
       - name: cdr_data
       - name: cdr_voice
