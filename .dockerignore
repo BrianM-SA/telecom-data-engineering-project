@@ -1,0 +1,35 @@
+# Git
+.git
+.gitignore
+
+# Python
+**/__pycache__
+**/*.pyc
+**/.venv
+
+# Docker
+**/.dockerignore
+
+# Huge runtime data
+volumes/
+data/
+
+# Kafka / Redpanda
+**/redpanda/
+**/kafka/
+
+# PostgreSQL
+**/postgres/
+
+# Scylla
+**/scylladb/
+
+# Logs
+**/*.log
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
