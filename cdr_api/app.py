@@ -5,6 +5,12 @@ from flask import Flask, jsonify, request, render_template
 from cassandra.cluster import Cluster
 from cassandra.policies import RoundRobinPolicy
 from cassandra.query import SimpleStatement
+from datetime import date, datetime
+from cassandra.util import Date as CassandraDate
+
+
+from dotenv import load_dotenv
+load_dotenv()
 
 # ─────────────────────────────────────────────
 # Logging — unchanged
@@ -54,69 +60,75 @@ def parse_date(dt_str: str) -> date:
     except Exception:
         return datetime.utcnow().date()
 
+def serialize_row(row):
+    result = {}
+    for key, value in row._asdict().items():
+        if isinstance(value, (datetime, date)):
+            result[key] = value.isoformat()
+        elif isinstance(value, CassandraDate):
+            result[key] = str(value)
+        else:
+            result[key] = value
+    return result
 
 # ─────────────────────────────────────────────
 # Scylla Queries — fetch_data_usage bug fixed
 # ─────────────────────────────────────────────
 
-def fetch_data_usage(msisdn: str, start_date: date, end_date: date):
-    result = []
+def fetch_data_usage(msisdn, start_date, end_date):
     session = get_scylla_session()
-
-    query = """
-        SELECT *
-        FROM data_usage_daily
-        WHERE msisdn = %s
-        AND summary_date = %s
-    """
-    stmt = SimpleStatement(query)
-
+    results = []
+    
     current = start_date
     while current <= end_date:
-        rows = session.execute(stmt, (msisdn, current))
+        rows = session.execute(
+            "SELECT * FROM wtc_hvs.data_usage_daily WHERE msisdn = %s AND summary_date = %s",
+            (msisdn, current)
+        )
         for r in rows:
-            result.append({
-                "msisdn":          r.msisdn,
-                "summary_date":    str(r.summary_date),
-                "usage_type":      r.usage_type,
-                "total_up_bytes":  int(r.total_up_bytes  or 0),
-                "total_down_bytes":int(r.total_down_bytes or 0),
-                "total_bytes":     int(r.total_bytes      or 0),
-                "cost_zar":        (r.cost_zar_micro or 0) / 1_000_000,
-                "cost_wak":        (r.cost_wak_micro or 0) / 1_000_000,
-                "record_count":    int(r.record_count     or 0)
+            results.append({
+                "msisdn":            r.msisdn,
+                "summary_date":      str(r.summary_date),
+                "usage_type":        r.usage_type,
+                "total_up_bytes":    int(r.total_up_bytes or 0),
+                "total_down_bytes":  int(r.total_down_bytes or 0),
+                "total_bytes":       int(r.total_bytes or 0),
+                "cost_zar":          (r.cost_zar_micro or 0) / 1_000_000,
+                "cost_wak":          (r.cost_wak_micro or 0) / 1_000_000,
+                "record_count":      int(r.record_count or 0)
             })
-        # CHANGED: was current.replace(day=current.day + 1) — crashes at month end
         current += timedelta(days=1)
-
-    return result
+    
+    return results
 
 
 def fetch_voice_usage(msisdn: str, start_date: date, end_date: date):
-    # unchanged
     session = get_scylla_session()
 
     query = """
         SELECT *
         FROM voice_usage_daily
         WHERE msisdn = %s
-        AND summary_date >= %s
-        AND summary_date <= %s
+        AND summary_date = %s
     """
     stmt = SimpleStatement(query)
-    rows = session.execute(stmt, (msisdn, start_date, end_date))
 
     result = []
-    for r in rows:
-        result.append({
-            "msisdn":             r.msisdn,
-            "summary_date":       str(r.summary_date),
-            "call_type":          r.call_type,
-            "total_duration_sec": int(r.total_duration_sec or 0),
-            "cost_zar":           (r.cost_zar_micro or 0) / 1_000_000,
-            "cost_wak":           (r.cost_wak_micro or 0) / 1_000_000,
-            "record_count":       int(r.record_count or 0)
-        })
+    current = start_date
+    while current <= end_date:
+        rows = session.execute(stmt, (msisdn, current))
+        for r in rows:
+            result.append({
+                "msisdn":             r.msisdn,
+                "summary_date":       str(r.summary_date),
+                "call_type":          r.call_type,
+                "total_duration_sec": int(r.total_duration_sec or 0),
+                "cost_zar":           (r.cost_zar_micro or 0) / 1_000_000,
+                "cost_wak":           (r.cost_wak_micro or 0) / 1_000_000,
+                "record_count":       int(r.record_count or 0)
+            })
+        current += timedelta(days=1)
+
     return result
 
 
@@ -152,20 +164,23 @@ def data_usage():
         voice = fetch_voice_usage(msisdn, start_date, end_date)
 
         return jsonify({
-            "msisdn":     msisdn,
-            "start_time": start_time,
-            "end_time":   end_time,
-            "data_usage": data,
-            "voice_usage": voice,
-            "summary": {
-                "data_records":  len(data),
-                "voice_records": len(voice)
-            }
+                "msisdn":      msisdn,
+                "start_time":  start_time,
+                "end_time":    end_time,
+                "data_usage":  data,
+                "voice_usage": voice,
+                "summary": {
+                    "data_records":   len(data),
+                    "voice_records":  len(voice),
+                    "unique_towers":  0   # tower data not in HVS layer
+                }
         })
 
+
     except Exception as e:
-        logger.error(f"API error: {e}")
-        return jsonify({"error": str(e)}), 500
+        import traceback
+        logger.error(traceback.format_exc())
+        return jsonify({"error": traceback.format_exc()}), 500
 
 
 # ─────────────────────────────────────────────

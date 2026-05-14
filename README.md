@@ -308,6 +308,20 @@ SELECT COUNT(*) FROM forex_data.ohlcv_m30;
 SELECT COUNT(*) FROM forex_data.ohlcv_h1;
 ```
 
+
+## Kill Ports
+
+Find the Process ID (PID):
+```sudo lsof -i :8080```
+
+Look for the number under the PID column in the output.
+
+Kill the process:
+
+Graceful termination: 
+
+```kill <PID>Forceful termination: kill -9 <PID>```
+
 ---
 
 # Notes
