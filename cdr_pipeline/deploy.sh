@@ -9,6 +9,9 @@ echo "========================================"
 echo " TBD1 - CDR SFTP to Redpanda"
 echo "========================================"
 
+rm -f cdr/cdr_data.csv cdr/cdr_voice.csv cdr/idx_data.dat
+rm -f processed_files.txt
+
 echo "[1/4] Creating virtual environment..."
 python3 -m venv "$VENV"
 source "$VENV/bin/activate"

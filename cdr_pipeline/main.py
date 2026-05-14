@@ -96,9 +96,9 @@ def list_new_files(sftp: paramiko.SFTPClient, processed: set) -> list[str]:
     try:
         # Use full path directly — no chdir needed
         all_files = sftp.listdir(SFTP_PATH)
-    except IOError as e:
+    except Exception as e:
         log.error(f"Failed to list SFTP directory: {e}")
-        return []
+        return None
 
     new_files = [
         f for f in all_files
@@ -207,6 +207,14 @@ def run():
                 sftp, ssh = get_sftp_client()
 
             new_files = list_new_files(sftp, processed)
+
+            if new_files is None:
+                log.warning("SFTP connection lost, reconnecting...")
+                try: sftp.close(); ssh.close()
+                except: pass
+                sftp, ssh = get_sftp_client()
+                time.sleep(POLL_INTERVAL)
+                continue
 
             if not new_files:
                 log.info(f"No new files found. Sleeping {POLL_INTERVAL}s...")
