@@ -31,7 +31,7 @@ for i in $(seq 1 20); do
   echo "    Waiting for ScyllaDB... ($i/20)"
   sleep 5
 done
-cqlsh localhost 9042 -f "$DIR/../tbd4/init.cql" && echo "    Schema applied ✅" || echo "    Schema may already exist, continuing..."
+cqlsh localhost 9042 -f "$DIR/../tbd3/init.cql" && echo "    Schema applied ✅" || echo "    Schema may already exist, continuing..."
 
 echo "[5/5] Starting stream processor..."
 python3 main.py

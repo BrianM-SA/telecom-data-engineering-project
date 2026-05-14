@@ -58,6 +58,20 @@ echo "[7/7] Creating Redpanda topics..."
 sudo docker exec redpanda-0 rpk topic create cdr-data  --partitions 12 --replicas 3 2>/dev/null && echo "  created: cdr-data"  || echo "  exists:  cdr-data"
 sudo docker exec redpanda-0 rpk topic create cdr-voice --partitions 12 --replicas 3 2>/dev/null && echo "  created: cdr-voice" || echo "  exists:  cdr-voice"
 
+
+echo "Waiting for ScyllaDB to be ready..."
+for i in $(seq 1 10); do
+  if sudo docker exec scylladb cqlsh -e "describe keyspaces" > /dev/null 2>&1; then
+    echo "ScyllaDB is ready"
+    sudo docker cp tbd3/init.cql scylladb:/tmp/init.cql
+    sudo docker exec scylladb cqlsh -f /tmp/init.cql
+    echo "ScyllaDB schema applied ✅"
+    break
+  fi
+  echo "  waiting... ($i/10)"
+  sleep 5
+done
+
 echo ""
 echo "========================================"
 echo " Environment reset complete ✅"

@@ -99,7 +99,7 @@ Kafka consumer connected
 ```bash
 sudo docker exec scylladb cqlsh -e "
 SELECT msisdn, summary_date, usage_type, total_bytes, record_count
-FROM wtc_hvs.data_usage_daily LIMIT 5;"
+FROM wtc_hvs.data_usage_daily LIMIT 10;"
 ```
 
 ## Verify Voice Usage Aggregates
@@ -117,11 +117,15 @@ FROM wtc_hvs.voice_usage_daily LIMIT 10;"
 Start the API service.
 
 ```bash
-cd ~/Documents/data-engineering-project-2024/cdr_api
+cd ./cdr_api
 
 pip install -r requirements.txt --break-system-packages
 
 python3 app.py
+```
+
+```bash
+curl -s "http://localhost:5000/api/data_usage?msisdn=6653563910315&start_time=2024-01-01T00:00:00&end_time=2024-01-02T23:59:59" | jq
 ```
 
 ---
@@ -312,17 +316,24 @@ SELECT COUNT(*) FROM forex_data.ohlcv_h1;
 ## Kill Ports
 
 Find the Process ID (PID):
-```sudo lsof -i :8080```
+```sudo lsof -i :5000```
 
-Look for the number under the PID column in the output.
+Look for the number under the PID column in the output.  
 
-Kill the process:
+# Kill the process  
 
-Graceful termination: 
+Graceful termination:   
+```bash
+kill <PID>
+```
+Forceful termination:  
+```bash
+kill -9 <PID>
+```
 
-```kill <PID>Forceful termination: kill -9 <PID>```
+--- 
 
----
+
 
 # Notes
 
