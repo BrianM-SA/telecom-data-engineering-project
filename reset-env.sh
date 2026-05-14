@@ -72,8 +72,8 @@ echo "========================================"
 #########################
 
 
-echo "Starting TBD1..."
-cd tbd1
-source .venv/bin/activate
-python3 main.py &
-cd ..
+echo "Fixing SFTP volume permissions..."
+sudo mkdir -p ./volumes/data/sftp/home/cdr_data/upload
+sudo chmod -R 777 ./volumes/data/sftp/home/cdr_data/
+
+echo "Ready to start TBD1..."
