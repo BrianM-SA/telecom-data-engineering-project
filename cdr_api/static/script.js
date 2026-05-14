@@ -2,7 +2,6 @@
 function setDefaultDates() {
     const endTime = new Date();
     const startTime = new Date(endTime.getTime() - 7 * 24 * 60 * 60 * 1000);
-
     document.getElementById('end-time').value = formatDateForInput(endTime);
     document.getElementById('start-time').value = formatDateForInput(startTime);
 }
@@ -16,78 +15,70 @@ function formatDateForInput(date) {
     return `${year}-${month}-${day}T${hours}:${minutes}`;
 }
 
+// unchanged
 function formatDateForAPI(dateString) {
-    // Convert from datetime-local format to ISO format
     const date = new Date(dateString);
     return date.toISOString().split('.')[0];
 }
 
+// unchanged
 function formatDuration(seconds) {
     if (!seconds) return '0s';
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
     const secs = seconds % 60;
-    
-    if (hours > 0) {
-        return `${hours}h ${minutes}m`;
-    } else if (minutes > 0) {
-        return `${minutes}m ${secs}s`;
-    } else {
-        return `${secs}s`;
-    }
+    if (hours > 0) return `${hours}h ${minutes}m`;
+    if (minutes > 0) return `${minutes}m ${secs}s`;
+    return `${secs}s`;
 }
 
+// unchanged
 function formatDataVolume(bytes) {
     if (!bytes) return '0 MB';
     const mb = bytes / (1024 * 1024);
-    if (mb > 1024) {
-        return `${(mb / 1024).toFixed(2)} GB`;
-    }
+    if (mb > 1024) return `${(mb / 1024).toFixed(2)} GB`;
     return `${mb.toFixed(2)} MB`;
 }
 
+// unchanged
 function showStatus(message, type = 'loading') {
     const status = document.getElementById('status');
     status.textContent = message;
     status.className = `status ${type}`;
 }
 
+// unchanged
 function clearStatus() {
     const status = document.getElementById('status');
     status.textContent = '';
     status.className = 'status';
 }
 
+// unchanged
 async function searchUsageData() {
     const msisdn = document.getElementById('msisdn').value.trim();
     const startTime = document.getElementById('start-time').value;
     const endTime = document.getElementById('end-time').value;
 
-    // Validation
     if (!msisdn || !startTime || !endTime) {
         showStatus('Please fill in all required fields', 'error');
         return;
     }
-
     if (startTime >= endTime) {
         showStatus('Start time must be before end time', 'error');
         return;
     }
 
-    // Disable search button
     const searchBtn = document.getElementById('search-btn');
     const originalText = searchBtn.textContent;
     searchBtn.disabled = true;
     searchBtn.textContent = 'Searching...';
-
     showStatus('Loading CDR data...', 'loading');
 
     try {
-        // Convert dates to ISO format
         const startISO = formatDateForAPI(startTime);
-        const endISO = formatDateForAPI(endTime);
+        const endISO   = formatDateForAPI(endTime);
 
-        // Call API
         const response = await fetch(
             `/api/data_usage?msisdn=${encodeURIComponent(msisdn)}&start_time=${encodeURIComponent(startISO)}&end_time=${encodeURIComponent(endISO)}`
         );
@@ -100,9 +91,11 @@ async function searchUsageData() {
 
         const data = await response.json();
         displayResults(data);
-        showStatus(`✓ Successfully loaded ${data.voice_records_count + data.data_records_count} records`, 'success');
 
-        // Store data for export
+        // CHANGED: use summary fields that actually exist in the response
+        const total = data.summary.data_records + data.summary.voice_records;
+        showStatus(`✓ Successfully loaded ${total} records`, 'success');
+
         window.lastQueryData = data;
     } catch (error) {
         console.error('Error:', error);
@@ -114,98 +107,111 @@ async function searchUsageData() {
 }
 
 function displayResults(data) {
-    // Display summary cards
-    document.getElementById('total-calls').textContent = data.summary.total_voice_calls;
-    document.getElementById('total-duration').textContent = formatDuration(data.summary.total_call_duration_seconds);
-    document.getElementById('total-data').textContent = formatDataVolume(data.summary.total_data_bytes);
-    document.getElementById('data-events').textContent = data.data_records_count;
-    document.getElementById('unique-towers').textContent = data.summary.unique_towers.length;
+    // ── CHANGED: compute summary values from aggregated HVS response ──────────
 
-    // Display call type distribution
+    // Total voice calls = sum of record_count across all voice_usage rows
+    const totalVoiceCalls = data.voice_usage.reduce((s, r) => s + r.record_count, 0);
+
+    // Total call duration = sum of total_duration_sec
+    const totalDurationSec = data.voice_usage.reduce((s, r) => s + r.total_duration_sec, 0);
+
+    // Total data bytes = sum of total_bytes across all data_usage rows
+    const totalDataBytes = data.data_usage.reduce((s, r) => s + r.total_bytes, 0);
+
+    // Summary cards
+    document.getElementById('total-calls').textContent    = totalVoiceCalls;
+    document.getElementById('total-duration').textContent = formatDuration(totalDurationSec);
+    document.getElementById('total-data').textContent     = formatDataVolume(totalDataBytes);
+    document.getElementById('data-events').textContent    = data.summary.data_records;
+    // CHANGED: unique_towers not available in HVS layer — show N/A
+    document.getElementById('unique-towers').textContent  = 'N/A';
+
+    // ── CHANGED: call type distribution from voice_usage aggregates ───────────
     const callTypeSummary = document.getElementById('call-types-summary');
-    let callTypesHtml = '<ul style="list-style: none;">';
-    for (const [type, count] of Object.entries(data.summary.call_types)) {
-        const percentage = ((count / data.summary.total_voice_calls) * 100).toFixed(1);
-        callTypesHtml += `<li style="margin-bottom: 8px;"><strong>${type}:</strong> ${count} calls (${percentage}%)</li>`;
+    let callTypesHtml = '<ul style="list-style:none;">';
+    for (const r of data.voice_usage) {
+        const pct = totalVoiceCalls > 0
+            ? ((r.record_count / totalVoiceCalls) * 100).toFixed(1)
+            : 0;
+        callTypesHtml += `<li style="margin-bottom:8px;">
+            <strong>${r.call_type}:</strong> ${r.record_count} calls (${pct}%)
+            &nbsp;|&nbsp; ${formatDuration(r.total_duration_sec)}
+            &nbsp;|&nbsp; ZAR ${r.cost_zar.toFixed(4)}
+        </li>`;
     }
     callTypesHtml += '</ul>';
     callTypeSummary.innerHTML = callTypesHtml;
 
-    // Display voice records table
-    const voiceRecordsBody = document.getElementById('voice-records-body');
-    voiceRecordsBody.innerHTML = '';
+    // ── CHANGED: voice table shows aggregated daily summaries ─────────────────
+    const voiceBody = document.getElementById('voice-records-body');
+    voiceBody.innerHTML = '';
 
-    const maxRecordsToDisplay = 50;
-    const voiceRecordsToDisplay = data.voice_records.slice(0, maxRecordsToDisplay);
+    // Update table headers to match aggregated data
+    document.querySelector('#voice-records-table thead tr').innerHTML = `
+        <th>Date</th>
+        <th>Call Type</th>
+        <th>Total Duration</th>
+        <th>Records</th>
+        <th>Cost (ZAR)</th>
+    `;
 
-    voiceRecordsToDisplay.forEach(record => {
+    data.voice_usage.forEach(r => {
         const row = document.createElement('tr');
-        const startTime = new Date(record.start_time).toLocaleString();
-        
         row.innerHTML = `
-            <td>${startTime}</td>
-            <td>${record.duration_seconds || '-'}</td>
-            <td>${record.call_type || '-'}</td>
-            <td>${record.tower_id || '-'}</td>
-            <td>${record.destination_number || '-'}</td>
+            <td>${r.summary_date}</td>
+            <td>${r.call_type}</td>
+            <td>${formatDuration(r.total_duration_sec)}</td>
+            <td>${r.record_count}</td>
+            <td>${r.cost_zar.toFixed(4)}</td>
         `;
-        voiceRecordsBody.appendChild(row);
+        voiceBody.appendChild(row);
     });
 
-    // Display voice records info
-    const voiceRecordsInfo = document.getElementById('voice-records-info');
-    if (data.voice_records_count > maxRecordsToDisplay) {
-        voiceRecordsInfo.textContent = `Showing ${maxRecordsToDisplay} of ${data.voice_records_count} voice records`;
-    } else {
-        voiceRecordsInfo.textContent = `Showing all ${data.voice_records_count} voice records`;
-    }
+    document.getElementById('voice-records-info').textContent =
+        `Showing ${data.voice_usage.length} aggregated voice records`;
 
-    // Display data records table
-    const dataRecordsBody = document.getElementById('data-records-body');
-    dataRecordsBody.innerHTML = '';
+    // ── CHANGED: data table shows aggregated daily summaries ──────────────────
+    const dataBody = document.getElementById('data-records-body');
+    dataBody.innerHTML = '';
 
-    const dataRecordsToDisplay = data.data_records.slice(0, maxRecordsToDisplay);
+    // Update table headers to match aggregated data
+    document.querySelector('#data-records-table thead tr').innerHTML = `
+        <th>Date</th>
+        <th>Usage Type</th>
+        <th>Total (MB)</th>
+        <th>Records</th>
+        <th>Cost (ZAR)</th>
+    `;
 
-    dataRecordsToDisplay.forEach(record => {
+    data.data_usage.forEach(r => {
         const row = document.createElement('tr');
-        const eventTime = new Date(record.event_time).toLocaleString();
-        const upMB = (record.up_bytes / (1024 * 1024)).toFixed(2);
-        const downMB = (record.down_bytes / (1024 * 1024)).toFixed(2);
-        
         row.innerHTML = `
-            <td>${eventTime}</td>
-            <td>${upMB}</td>
-            <td>${downMB}</td>
-            <td>${record.data_type || '-'}</td>
-            <td>${record.tower_id || '-'}</td>
+            <td>${r.summary_date}</td>
+            <td>${r.usage_type}</td>
+            <td>${formatDataVolume(r.total_bytes)}</td>
+            <td>${r.record_count}</td>
+            <td>${r.cost_zar.toFixed(4)}</td>
         `;
-        dataRecordsBody.appendChild(row);
+        dataBody.appendChild(row);
     });
 
-    // Display data records info
-    const dataRecordsInfo = document.getElementById('data-records-info');
-    if (data.data_records_count > maxRecordsToDisplay) {
-        dataRecordsInfo.textContent = `Showing ${maxRecordsToDisplay} of ${data.data_records_count} data records`;
-    } else {
-        dataRecordsInfo.textContent = `Showing all ${data.data_records_count} data records`;
-    }
+    document.getElementById('data-records-info').textContent =
+        `Showing ${data.data_usage.length} aggregated data records`;
 
-    // Show results section
     document.getElementById('results-section').style.display = 'block';
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+// unchanged
 function exportAsJSON() {
     if (!window.lastQueryData) {
         showStatus('No data to export', 'error');
         return;
     }
-
     const data = window.lastQueryData;
     const jsonString = JSON.stringify(data, null, 2);
     const blob = new Blob([jsonString], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    
     const link = document.createElement('a');
     link.href = url;
     link.download = `cdr_usage_${data.msisdn}_${new Date().toISOString().split('T')[0]}.json`;
@@ -213,18 +219,14 @@ function exportAsJSON() {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-
     showStatus('✓ Data exported successfully', 'success');
 }
 
-// Event listeners
+// unchanged
 document.addEventListener('DOMContentLoaded', function() {
     setDefaultDates();
-
     document.getElementById('search-btn').addEventListener('click', searchUsageData);
     document.getElementById('export-btn').addEventListener('click', exportAsJSON);
-
-    // Allow Enter key to trigger search
     document.getElementById('msisdn').addEventListener('keypress', function(e) {
         if (e.key === 'Enter') searchUsageData();
     });
