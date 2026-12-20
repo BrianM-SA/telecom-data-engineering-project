@@ -1,6 +1,3 @@
-# Data Engineering Project
-
-
 # Data Engineering Project 
 
 ## Project Startup Order
